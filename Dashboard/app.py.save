@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""
+Snort AI Dashboard - Main Application
+Web interface for monitoring and controlling Snort IDS with AI
+"""
+
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from flask_socketio import SocketIO, emit
+from werkzeug.security import generate_password_hash, check_password_hash
+from pymongo import MongoClient
+from datetime import datetime, timedelta
+import subprocess
+import os
+import json
+import threading
+import time
+
+            'timestamp': datetime.now()
+        })
+
+# Background task to monitor for new alerts
+def monitor_alerts():
+    while True:
+        try:
+            if db:
+                # Check for new pending actions
+                count = pending_collection.count_documents({'status': 'pending'})
+                if count > 0:
+                    socketio.emit('new_pending', {'count': count}, namespace='/')
+        except:
+            pass
+        
+        time.sleep(5)
+
+# Start background monitoring
+monitor_thread = threading.Thread(target=monitor_alerts, daemon=True)
+monitor_thread.start()
+
+# SocketIO events
+@socketio.on('connect')
+def handle_connect():
+    print('[WebSocket] Client connected')
+
+@socketio.on('disconnect')
+def handle_disconnect():
+    print('[WebSocket] Client disconnected')
+
+if __name__ == '__main__':
+    print("="*60)
+    print("  SNORT AI DASHBOARD")
+    print("="*60)
+    print(f"  Access at: http://YOUR_RASPBERRY_PI_IP:5000")
+    print(f"  Default login: admin / admin123")
+    print("="*60)
+    socketio.run(app, host='0.0.0.0', port=5000, debug=True, allow_unsafe_werkzeug=True)

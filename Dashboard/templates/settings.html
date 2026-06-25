@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Snort Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; display: flex; justify-content: space-between; }
+        .navbar h1 { font-size: 24px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 15px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .settings-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .settings-card h3 { color: #333; margin-bottom: 15px; }
+        .info-item { padding: 15px; background: #f8f9fa; border-radius: 5px; margin-bottom: 10px; }
+        .info-item strong { color: #667eea; display: inline-block; width: 150px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>⚙️ Settings</h1>
+        <div>
+            <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="settings-card">
+            <h3>System Information</h3>
+            <div class="info-item">
+                <strong>Dashboard Version:</strong> 1.0.0
+            </div>
+            <div class="info-item">
+                <strong>Logged in as:</strong> {{ current_user.id }}
+            </div>
+            <div class="info-item">
+                <strong>Database:</strong> MongoDB (Local)
+            </div>
+            <div class="info-item">
+                <strong>Snort Version:</strong> 3.x
+            </div>
+        </div>
+        
+        <div class="settings-card">
+            <h3>About This Dashboard</h3>
+            <p>This is the Snort AI Security Dashboard - a web interface for monitoring and controlling your Snort IDS system with AI-powered threat analysis.</p>
+            <br>
+            <p><strong>Features:</strong></p>
+            <ul>
+                <li>Real-time threat monitoring</li>
+                <li>AI-powered threat analysis</li>
+                <li>Manual approval system for security actions</li>
+                <li>IP blocking and management</li>
+                <li>Comprehensive logging</li>
+            </ul>
+        </div>
+        
+        <div class="settings-card">
+            <h3>Security Notice</h3>
+            <p style="color: #e74c3c;">⚠️ <strong>Important:</strong> Change the default password immediately!</p>
+            <p>Default credentials should only be used for initial setup. Create a strong password to secure your dashboard.</p>
+        </div>
+    </div>
+</body>
+</html>

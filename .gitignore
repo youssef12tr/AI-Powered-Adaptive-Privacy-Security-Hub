@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+myenv/
+venv/
+
+# Environment Files
+.env
+
+# Logs
+*.log
+alert_fast.txt
+
+# Secrets
+AI-Agent/config.json

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Blocked IPs</title>
+    <style>
+        body { font-family: Arial; background: #f5f6fa; margin: 0; }
+        .navbar { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 30px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 20px; }
+        .form-block { background: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { padding: 10px; width: 300px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-block { background: #e74c3c; color: white; }
+        .btn-block:hover { background: #c0392b; }
+        .btn-unblock { background: #3498db; color: white; }
+        .btn-unblock:hover { background: #2980b9; }
+        .alert { padding: 15px; margin: 20px 0; border-radius: 5px; }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-danger { background: #f8d7da; color: #721c24; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background: #e74c3c; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        .no-blocked { text-align: center; padding: 60px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🚫 Blocked IP Addresses</h1>
+    </div>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-block">
+            <h2>➕ Manually Block IP Address</h2>
+            <form method="POST" action="{{ url_for('block_manual') }}">
+                <div class="form-group">
+                    <label>IP Address:</label>
+                    <input type="text" name="ip" placeholder="e.g., 192.168.1.100" required>
+                </div>
+                <div class="form-group">
+                    <label>Reason:</label>
+                    <input type="text" name="reason" placeholder="e.g., Suspicious activity" value="Manual block">
+                </div>
+                <button type="submit" class="btn btn-block">🚫 BLOCK IP</button>
+            </form>
+        </div>
+        
+        {% if blocked_ips %}
+        <h2>Currently Blocked IPs</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Reason</th>
+                    <th>Blocked At</th>
+                    <th>Blocked By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in blocked_ips %}
+                <tr>
+                    <td><strong>{{ item[1] }}</strong></td>
+                    <td>{{ item[2] }}</td>
+                    <td>{{ item[3] }}</td>
+                    <td>{{ item[4] if item[4] else 'System' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('unblock_ip', ip=item[1]) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-unblock" onclick="return confirm('Unblock {{ item[1] }}?')">Unblock</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-blocked">
+            <h3>✅ No Blocked IPs</h3>
+            <p>No IP addresses are currently blocked.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

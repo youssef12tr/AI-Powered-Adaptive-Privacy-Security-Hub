@@ -1,0 +1,49 @@
+alert icmp any any -> any any ( msg:"ICMP TEST ALERT"; sid:1000001; rev:1; )
+
+# 1) ICMP ping test (easy to trigger)
+alert icmp any any -> $HOME_NET any (msg:"TEST ICMP Ping"; itype:8; sid:1000001; rev:1;)
+
+# 2) SSH brute-force indicator (many SYNs to port 22)
+alert tcp any any -> $HOME_NET 22 (msg:"SSH Brute Force Indicator"; flags:S; \
+threshold:type both, track by_src, count 20, seconds 60; sid:1000002; rev:1;)
+
+# 3) Port scan indicator (SYN packets to many ports)
+alert tcp any any -> $HOME_NET any (msg:"Possible Port Scan (SYN)"; flags:S; \
+threshold:type both, track by_src, count 30, seconds 60; sid:1000003; rev:1;)
+
+# 4) HTTP traversal indicator ../ in URI (may false-positive)
+alert tcp any any -> $HOME_NET 80 (msg:"Suspicious Path Traversal ../"; flow:to_server,established; \
+content:"../"; http_uri; sid:1000004; rev:1;)
+
+# 5) Simple UDP flood indicator (high rate)
+alert udp any any -> $HOME_NET any (msg:"UDP Flood Indicator"; \
+threshold:type both, track by_src, count 200, seconds 10; sid:1000005; rev:1;)
+
+# 6) DEMO 
+alert icmp any any -> $HOME_NET any (
+  msg:"DEMO ICMP FLOOD";
+  itype:8;
+  threshold:type both, track by_src, count 5, seconds 3;
+  sid:9000001;
+  rev:1;
+)
+
+
+# 7) DEMO
+alert icmp any any -> $HOME_NET any (
+  msg:"DEMO ICMP FLOOD";
+  itype:8;
+  threshold:type both, track by_src, count 5, seconds 2;
+  sid:9000009;
+  rev:1;
+)
+
+# 8) DEMO
+alert icmp any any -> $HOME_NET any (
+  msg:"DEMO ICMP FLOOD (10 pings)";
+  itype:8;
+  threshold:type both, track by_src, count 10, seconds 5;
+  sid:9000010;
+  rev:1;
+)
+
